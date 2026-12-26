@@ -254,14 +254,15 @@ const YJ = (() => {
     moves.forEach(i => { zhi = flip(zhi, i); });
     const n = moves.length;
     let rule, main, side = [];
-    // 三、四、五個變爻的規則和《易學啟蒙》不同，所以不標來源
-    const src = n > 2 && n < 6 ? '' : '朱熹《易學啟蒙》';
+    // 規則全依朱熹《易學啟蒙》。三爻變「前十卦主貞，後十卦主悔」：初爻有變的是前十卦，以本卦（貞）為主；沒變的是後十卦，以變卦（悔）為主
+    const src = '朱熹《易學啟蒙》', still = [0, 1, 2, 3, 4, 5].filter(i => !moves.includes(i));
     if (n === 0) { rule = '沒有變爻：看本卦卦辭。'; main = [{ at: 'ben', what: 'judg' }]; }
     else if (n === 1) { rule = '一個變爻：看本卦的變爻爻辭。'; main = [{ at: 'ben', what: 'yao', i: moves[0] }]; }
     else if (n === 2) { rule = '兩個變爻：看本卦的兩個變爻爻辭，以上方那一爻為主。'; main = [{ at: 'ben', what: 'yao', i: moves[1] }]; side = [{ at: 'ben', what: 'yao', i: moves[0] }]; }
-    else if (n === 3 && moves[0] === 0) { rule = '三個變爻，而且初爻有變：看變卦卦辭。'; main = [{ at: 'zhi', what: 'judg' }]; side = [{ at: 'ben', what: 'judg' }]; }
-    else if (n === 3) { rule = '三個變爻，但初爻沒有變：看本卦卦辭。'; main = [{ at: 'ben', what: 'judg' }]; side = [{ at: 'zhi', what: 'judg' }]; }
-    else if (n < 6) { rule = `${n === 4 ? '四' : '五'}個變爻：以變卦為主，本卦只作參考。`; main = [{ at: 'zhi', what: 'judg' }]; side = [{ at: 'ben', what: 'judg' }]; }
+    else if (n === 3 && moves[0] === 0) { rule = '三個變爻，而且初爻有變：看本卦和變卦的卦辭，以本卦為主。'; main = [{ at: 'ben', what: 'judg' }]; side = [{ at: 'zhi', what: 'judg' }]; }
+    else if (n === 3) { rule = '三個變爻，但初爻沒有變：看本卦和變卦的卦辭，以變卦為主。'; main = [{ at: 'zhi', what: 'judg' }]; side = [{ at: 'ben', what: 'judg' }]; }
+    else if (n === 4) { rule = '四個變爻：看變卦的兩個不變爻爻辭，以下方那一爻為主。'; main = [{ at: 'zhi', what: 'yao', i: still[0] }]; side = [{ at: 'zhi', what: 'yao', i: still[1] }]; }
+    else if (n === 5) { rule = '五個變爻：看變卦唯一不變的那一爻爻辭。'; main = [{ at: 'zhi', what: 'yao', i: still[0] }]; }
     else if (bits === '111111' || bits === '000000') { rule = `六爻全變，而且本卦是${bits[0] === '1' ? '乾，看用九' : '坤，看用六'}。`; main = [{ at: 'ben', what: 'use' }]; side = [{ at: 'zhi', what: 'judg' }]; }
     else { rule = '六爻全變：看變卦卦辭。'; main = [{ at: 'zhi', what: 'judg' }]; side = [{ at: 'ben', what: 'judg' }]; }
     return { bits, zhi, moves, rule, main, side, src };
@@ -497,7 +498,7 @@ function resultHTML(vals) {
   const nm = f => { const x = f(j.bits); return x === j.bits ? '無' : `<a href="#/gua/${of(x).n}">${of(x).full}</a>`; };
   return `<div class="row" style="gap:28px"><div class="row" style="gap:12px">${glyph(a.bits, 60)}<div><span class="small soft">本卦</span><br><b>${a.full}</b></div></div>${j.moves.length ? `<div class="row" style="gap:12px">${glyph(z.bits, 60)}<div><span class="small soft">變卦</span><br><b>${z.full}</b></div></div>` : ''}</div>
   <p>變爻：${j.moves.length ? j.moves.map(i => YJ.yaoName(j.bits, i)).join('、') : '沒有'}</p>
-  <div><h2>主要看這一句</h2><p>${j.rule}</p>${j.src ? `<p class="small soft">規則來源：${j.src}</p>` : ''}</div>${j.main.map(blk).join('')}
+  <div><h2>主要看這一句</h2><p>${j.rule}</p><p class="small soft">規則來源：${j.src}</p></div>${j.main.map(blk).join('')}
   ${j.side.length ? `<h3>參考</h3>${j.side.map(blk).join('')}` : ''}
   <div><h2>再想三個角度</h2><ul class="dot"><li>綜卦（一體兩面）：${nm(YJ.zong)}</li><li>錯卦（相反相成）：${nm(YJ.cuo)}</li><li>互卦（卦中有卦）：${nm(YJ.hu)}</li></ul><p class="small soft" style="margin-top:8px">「凶」是提醒，不是判決。看出哪裡要調整，決定仍在自己手上。</p></div>`;
 }
